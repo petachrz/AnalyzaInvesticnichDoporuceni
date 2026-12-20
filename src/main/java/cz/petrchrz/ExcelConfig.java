@@ -1,21 +1,20 @@
 package cz.petrchrz;
 
 /**
- * Konfigurační třída pro práci s Excel souborem.
- * 
+ * Configuration class for working with the Excel file.
+ *
  * @author Petr Chrz
  */
 public class ExcelConfig {
 
-    /** Cesta k Excel souboru */
-    private static final String filePath = "NAZEV_ZDROJOVEHO_SOUBORU.xlsx";
+    /** Path to the Excel file */
+    private static final String filePath = "SOURCE_FILE_NAME.xlsx";
 
-    /** Názvy listů obsahujících cílové ceny akcií */
-    private static final String[] TPsheetNames = {"NAZVY_LISTU_S_CILOVYMI_CENAMI"};
+    /** Names of the sheets containing stock target prices */
+    private static final String[] TPsheetNames = { "TARGET_PRICE_SHEET_NAMES" };
 
-    /** Názvy listů obsahujících historická data o vývoji akcií */
-    private static final String[] StocksheetNames = {"NAZVY_LISTU_S_TRZNIMI_DATY"};
-
+    /** Names of the sheets containing historical stock price data */
+    private static final String[] StocksheetNames = { "MARKET_DATA_SHEET_NAMES" };
 
     public static String getFilePath() {
         return filePath;

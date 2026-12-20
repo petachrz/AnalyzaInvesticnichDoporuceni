@@ -6,65 +6,87 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 /**
- * Třída pro načítání cílových cen akcií a příslušných informací z Excel souboru.
+ * Class for loading stock target prices and related information from an Excel
+ * file.
+ *
  * <p>
- * Knihovna Apache POI.
+ * Uses the Apache POI library.
+ * </p>
+ *
  * <p>
- * Data jsou ukládána do polí {@code targetDates[]}, {@code targetPrices[]} a {@code companies[]}.
+ * Data is stored in the {@code targetDates[]}, {@code targetPrices[]}, and
+ * {@code companies[]} arrays.
+ * </p>
  *
  * @author Petr Chrz
- * 
  */
 public class TargetPricesLoader {
-    
-    /** Cesta k Excel souboru obsahujícímu cílové ceny */
+
+    /** Path to the Excel file containing target prices */
     private final String filePath;
-    
-    /** Název listu v Excel souboru, ze kterého se data načítají */
+
+    /** Name of the sheet in the Excel file from which data is loaded */
     private final String sheetName;
-    
-    /** Pole obsahující data vydání cílových cen */
+
+    /** Array containing the publication dates of the target prices */
     private Date[] targetDates;
-    
-    /** Pole obsahující cílové ceny */
+
+    /** Array containing the target prices */
     private int[] targetPrices;
-    
-    /** Pole obsahující názvy společností, ke kterým se cílové ceny vztahují */
+
+    /**
+     * Array containing the names of the analyst firms or brokerages that issued the
+     * target prices
+     */
     private String[] companies;
-    
-    /** Objekt pro formátování dat získaných z Excel souboru */
+
+    /** Formatter instance for dates parsed from the Excel file */
     private final SimpleDateFormat sdf;
 
+    /**
+     * Creates a new loader for reading target prices from the specified Excel
+     * sheet.
+     *
+     * @param filePath  Path to the Excel file containing target prices
+     * @param sheetName Name of the sheet to read from
+     */
     public TargetPricesLoader(String filePath, String sheetName) {
         this.filePath = filePath;
         this.sheetName = sheetName;
-        this.sdf = Utils.getSimpleDateFormat(); 
+        this.sdf = Utils.getSimpleDateFormat();
     }
 
-     /**
-      * Načte cílové ceny z Excel souboru a uloží je do interních polí.
-      * <p>Zpracovává sloupce: <ul>
-      * <li> Sloupec 0: Datum vydání cílové ceny </li>
-      * <li> Sloupec 1: Název vydavatelské společnosti</li>
-      * <li> Sloupec 4: Cílová cena akcie </li>
-      - </ul>
-      */
+    /**
+     * Loads target prices from an Excel file and stores them in internal arrays.
+     *
+     * <p>
+     * Processes the following columns:
+     * </p>
+     * <ul>
+     * <li>Column 0: Target price publication date</li>
+     * <li>Column 1: Analyst firm or brokerage issuing the target price</li>
+     * <li>Column 4: Target stock price</li>
+     * </ul>
+     *
+     * @throws Exception If the Excel file or sheet cannot be read
+     */
     public void loadTargetPrices() throws Exception {
         Sheet sheet = Utils.processSheet(filePath, sheetName);
 
-        int firstRow = 1; 
+        int firstRow = 1;
         int lastRow = sheet.getLastRowNum();
         int rowCount = lastRow - firstRow + 1;
 
-        targetDates = new Date[rowCount]; 
+        targetDates = new Date[rowCount];
         targetPrices = new int[rowCount];
         companies = new String[rowCount];
 
         for (int i = firstRow; i <= lastRow; i++) {
             Row row = sheet.getRow(i);
-            if (row == null) continue;
+            if (row == null)
+                continue;
 
-            Cell dateCell = row.getCell(0); 
+            Cell dateCell = row.getCell(0);
             Cell priceCell = row.getCell(4);
             Cell companyCell = row.getCell(1);
 
@@ -77,18 +99,18 @@ public class TargetPricesLoader {
             try {
                 targetDates[index] = sdf.parse(dateCell.toString());
             } catch (ParseException e) {
-                System.err.println("Chyba při parsování data v řádku " + (i + 1) + ": " + dateCell.toString());
-                targetDates[index] = null; 
+                System.err.println("Error parsing date on row " + (i + 1) + ": " + dateCell.toString());
+                targetDates[index] = null;
             }
 
             targetPrices[index] = (int) priceCell.getNumericCellValue();
-            companies[index] = (String) companyCell.getStringCellValue(); 
+            companies[index] = (String) companyCell.getStringCellValue();
         }
 
-        System.out.println("List " + sheetName + " | Načteno " + rowCount + " cílových cen.");
+        System.out.println("Sheet " + sheetName + " | Loaded " + rowCount + " target prices.");
     }
 
-    public Date[] getTargetDates() { 
+    public Date[] getTargetDates() {
         return targetDates;
     }
 
@@ -96,7 +118,7 @@ public class TargetPricesLoader {
         return targetPrices;
     }
 
-    public String[] getCompanies(){
+    public String[] getCompanies() {
         return companies;
     }
 }

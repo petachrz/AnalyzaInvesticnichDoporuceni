@@ -6,73 +6,94 @@ import java.time.temporal.ChronoUnit;
 import java.util.Date;
 
 /**
-* Třída pro zpracování výsledků analýzy cílových cen akcií.
-* 
-* @author Petr Chrz
-*/
+ * Represents and processes the analysis results for a single stock target
+ * price.
+ *
+ * <p>
+ * In addition to storing target price attributes and observed market data
+ * (dates, issuer, prices, trading days, price extremes, and volatility), this
+ * class computes derived financial metrics including expected, actual, and
+ * annualized returns, return differences, target price deviations from
+ * observed extremes, and directional accuracy. Results can be exported as
+ * semicolon-separated CSV segments via {@link #toCsv()} and
+ * {@link #csvAddStats()}.
+ * </p>
+ *
+ * @author Petr Chrz
+ */
 public class AnalysisResult {
 
-      /** Den vydání cílové ceny */
-      private Date targetDate;
+    /** Target price issue date */
+    private Date targetDate;
 
-      /** Odhadovaná cílová cena */
-      private int targetPrice;
-  
-      /** Informace, zda je cílová cena vyšší nebo nižší než otevrírací cena akcie v den vydání (Vyšší / Nžší) */
-      private String prediction;
-  
-      /** Otevírací cena akcie v den vydání cílové ceny */
-      private int openPrice;
-  
-      /** Zavírací cena akcie na konci platnosti cílové ceny */
-      private int closePrice;
-  
-      /** Informace, zda byla cílová cena dosažena (TRUE / FALSE) */
-      private boolean targetReached;
-  
-      /** Den dosažení cílové ceny, případně poslední platný den zkoumaného období */
-      private Date reachedDate;
-  
-      /** Počet obchodních dní mezi vydáním a dosažením cílové ceny, jinak celkový počet dní v rámci sledovaného období */
-      private int daysToReach;
-  
-      /** Započítaná hodnota pro kalkuaci zisku / ztráty */
-      private int profit;
-  
-      /** Celkový počet obchodních dní v rámci sledovaného období */
-      private int days;
-  
-      /** Datum konce platnosti cílové ceny */
-      private Date finalDate;
-  
-      /** Vydavatel cílové ceny */
-      private String company;
-  
-      /** Průměrná otevírací cena akcie za sledované období*/
-      private double avgOpenPrice;
-  
-      /** Průměrná zavírací cena akcie za sledované období */
-      private double avgClosePrice;
-  
-      /** Volatilita akcie v % za sledované období */
-      private double volatility;
-  
-      /** Nejvyšší dosažená cena ve sledovaném období */
-      private int maxHigh;
-  
-      /** Den dosažení maxima */
-      private Date maxHighDate;
-  
-      /** Nejnižší dosažená cena ve sledovaném období*/
-      private int minLow;
-  
-      /** Den dosažení minima */
-      private Date minLowDate;
-  
-    /** Instance {@link SimpleDateFormat} pro formátovaní časových údajů */
+    /** Estimated target price */
+    private int targetPrice;
+
+    /**
+     * Whether the target price is higher or lower than the stock's opening
+     * price on the issue date ({@code "Vyšší"} / {@code "Nižší"})
+     */
+    private String prediction;
+
+    /** Opening stock price on the target price issue date */
+    private int openPrice;
+
+    /** Closing stock price at the end of the target price validity period */
+    private int closePrice;
+
+    /** Whether the target price was reached ({@code true} / {@code false}) */
+    private boolean targetReached;
+
+    /**
+     * Date when the target price was reached, or the last valid day of the observed
+     * period
+     */
+    private Date reachedDate;
+
+    /**
+     * Number of trading days between the issue date and the date the target
+     * price was reached, or the total number of trading days in the observed
+     * period
+     */
+    private int daysToReach;
+
+    /** Recorded price value used for profit/loss calculation */
+    private int profit;
+
+    /** Total number of trading days in the observed period */
+    private int days;
+
+    /** Target price expiration date */
+    private Date finalDate;
+
+    /** Target price issuer */
+    private String company;
+
+    /** Average opening stock price over the observed period */
+    private double avgOpenPrice;
+
+    /** Average closing stock price over the observed period */
+    private double avgClosePrice;
+
+    /** Stock volatility over the observed period (%) */
+    private double volatility;
+
+    /** Highest price reached during the observed period */
+    private int maxHigh;
+
+    /** Date when the maximum price was reached */
+    private Date maxHighDate;
+
+    /** Lowest price reached during the observed period */
+    private int minLow;
+
+    /** Date when the minimum price was reached */
+    private Date minLowDate;
+
+    /** {@link SimpleDateFormat} instance for formatting date values */
     SimpleDateFormat sdf = Utils.getSimpleDateFormat();
 
-    // Gettery a Settery
+    // Setters
     public void setTargetDate(Date targetDate) {
         this.targetDate = targetDate;
     }
@@ -89,8 +110,8 @@ public class AnalysisResult {
         this.openPrice = openPrice;
     }
 
-    public void setClosePrice(int closePrice){
-        this.closePrice=closePrice;
+    public void setClosePrice(int closePrice) {
+        this.closePrice = closePrice;
     }
 
     public void setTargetReached(boolean targetReached) {
@@ -131,24 +152,25 @@ public class AnalysisResult {
         this.minLowDate = minLowDate;
     }
 
-    public void setDays(int days){
+    public void setDays(int days) {
         this.days = days;
     }
 
-    public void setfinalDate(Date finalDate){
-       this.finalDate=finalDate;
+    public void setFinalDate(Date finalDate) {
+        this.finalDate = finalDate;
     }
 
-    public void setCompany(String company){
+    public void setCompany(String company) {
         this.company = company;
     }
 
     /**
-    * Generuje CSV řádek s výsledky analýzy pro konkrétní cílovou cenu.
-    *
-    * @return Řetězec reprezentující CSV řádek s výsledky analýzy
-    */
-    public String toCsv(){
+     * Generates a semicolon-separated CSV row containing the analysis results
+     * for this target price.
+     *
+     * @return Semicolon-separated CSV row with the analysis results
+     */
+    public String toCsv() {
         return (getTargetDate() + ";" +
                 getFinalDate() + ";" +
                 getCompany() + ";" +
@@ -156,13 +178,13 @@ public class AnalysisResult {
                 getOpenPrice() + ";" +
                 getClosePrice() + ";" +
                 getPrediction() + ";" +
-                checkDirrections() + ";" +
+                checkDirections() + ";" +
                 getTargetReached() + ";" +
                 getReachedDate() + ";" +
                 getDaysToReach() + ";" +
-                calcDaysbetween(targetDate, reachedDate) + ";" +
+                calcDaysBetween(targetDate, reachedDate) + ";" +
                 getDays() + ";" +
-                calcDaysbetween(targetDate, finalDate) + ";" +
+                calcDaysBetween(targetDate, finalDate) + ";" +
                 getProfit() + ";" +
                 calcAbsoluteExpectedReturn() + ";" +
                 calcAbsoluteRealReturn() + ";" +
@@ -170,331 +192,395 @@ public class AnalysisResult {
                 String.format("%.2f", calcRelativeExpectedReturn()) + ";" +
                 String.format("%.2f", calcRelativeRealReturn()) + ";" +
                 String.format("%.2f", calcPercentagePointDifference()) + ";" +
-                String.format("%.2f", calcRelativeDifference()) + ";" + 
+                String.format("%.2f", calcRelativeDifference()) + ";" +
                 String.format("%.2f", calcAnnualExpectedReturn()) + ";" +
-                String.format("%.2f", calcAnnualRealReturn())
-                );
+                String.format("%.2f", calcAnnualRealReturn()));
     }
 
     /**
-    * Generuje CSV řádek s doplňujicími údaji.
-    * 
-    * @return Řetězec reprezentující CSV řádek s doplňujicími údaji
-    */
-    public String csvAddStats() {
-        return (
-            getMaxHigh() + ";" +
-            getMinLow() + ";" +
-            getMaxHighDate() + ";" +
-            getMinLowDate() + ";" +
-            calcAbsoluteAccuracy() + ";" +
-            String.format("%.2f", calcRelativeAccuracy()) + ";" +
-            String.format("%.2f", getAvgOpenPrice()) + ";" +
-            String.format("%.2f",getAvgClosePrice()) + ";" + 
-            String.format("%.2f",getVolatility())
-        );
-    }    
- 
-     /**
-     * Vypočítá anualizovaný výnos na základě reálného výnosu a počtu dní.
-     * @param realYield reálný výnos
-     * @param days počet dní
-     * @return anualizovaný výnos
+     * Generates a semicolon-separated CSV segment containing supplementary
+     * statistics (price extremes, target price deviations, average prices,
+     * and volatility).
+     *
+     * @return Semicolon-separated CSV string with supplementary statistics
      */
-    private double annualReturn (double realYield, int days) {
-        if (days == 0)  return realYield;
-        return (Math.pow(1 + (realYield/100), 365.0 / days) - 1) * 100;
+    public String csvAddStats() {
+        return (getMaxHigh() + ";" +
+                getMinLow() + ";" +
+                getMaxHighDate() + ";" +
+                getMinLowDate() + ";" +
+                calcAbsoluteAccuracy() + ";" +
+                String.format("%.2f", calcRelativeAccuracy()) + ";" +
+                String.format("%.2f", getAvgOpenPrice()) + ";" +
+                String.format("%.2f", getAvgClosePrice()) + ";" +
+                String.format("%.2f", getVolatility()));
     }
 
-        /**
-        * Vrátí datum vydání cílové ceny ve formátu dd-MMM-yyyy.
-        * @return Datum vydání cílové ceny.
-        */
+    /**
+     * Calculates the annualized return based on the given percentage return
+     * and number of days (using a 365-day basis).
+     *
+     * @param realYield Return over the period (%)
+     * @param days      Number of days in the period
+     * @return Annualized return (%), or {@code realYield} if {@code days} is
+     *         {@code 0}
+     */
+    private double annualReturn(double realYield, int days) {
+        if (days == 0)
+            return realYield;
+        return (Math.pow(1 + (realYield / 100), 365.0 / days) - 1) * 100;
+    }
+
+    /**
+     * Returns the target price issue date formatted as {@code dd-MMM-yyyy}.
+     *
+     * @return Target price issue date, or {@code null} if {@code targetDate}
+     *         is {@code null}
+     */
     public String getTargetDate() {
         if (targetDate == null) {
-             return null;
-         }
-         return sdf.format(targetDate);
-     }
-
-        /**
-        * Vrátí datum konce platnosti cílové ceny ve formátu dd-MMM-yyyy.
-        * @return Datum konce platnosti cílové ceny.
-        */
-     public String getFinalDate() {
-         if (finalDate == null) {
-             return null;
-         }
-         return sdf.format(finalDate);
-     }
-  
-        /**
-        * Vrátí název vydavatele cílové ceny.
-        * @return Název vydavatele cílové ceny.
-        */
-     public String getCompany() {
-         return company;
-     }
-        /**
-        * Vrátí cílovou cenu
-        * @return Cílová cena.
-        */
-     public int getTargetPrice() {
-         return targetPrice;
-     }
-        /**
-        * Vrátí otevírací cenu akcie v den vydání cílové ceny.
-        * @return Otevírací cena akcie.
-        */
-     public int getOpenPrice() {
-         return openPrice;
-     }
-        /**
-        * Vrátí zavírací cenu akcie na konci platnosti cílové ceny.
-        * @return Zavírací cena akcie.
-        */
-     public int getClosePrice() {
-         return closePrice;
-     }
-        /**
-        * Vrátí inormaci, zda je cílová cena vyšší nebo nižší než otevírací cena akcie v den vydání.
-        * @return Vyšší / Nižší.
-        */
-     public String getPrediction() {
-         return prediction;
-     }
-     /**
-      * Vrátí započítanou hodnotu pro kalkulaci zisku / ztráty.
-      * @return Započítaná hodnota pro kalkulaci zisku / ztráty.
-      */
-     public int getProfit() {
-         return profit;
-     }
-     /**
-      * Vrátí počet obchodních dní mezi vydáním a dosažením cílové ceny, jinak celkový počet dní v rámci sledovaného období.
-      * @return Počet obchodních dní.
-      */
-     public int getDaysToReach() {
-         return daysToReach;
-     }
-     /**
-      * Vrátí celkových počet obchodních dní v rámci platnosti cílové ceny.
-      * @return Celkový počet obchodních dní.
-      */
-     public int getDays() {
-         return days;
-     }
-     /**
-      * Vrátí nejvyšší dosaženou cenu ve sledovaném období.
-      * @return Nejvyšší dosažená cena.
-      */
-     public int getMaxHigh() {
-         return maxHigh;
-     }
-        /**
-        * Vrátí den dosažení maxima.
-        * @return Den dosažení maxima.
-        */
-     public String getMaxHighDate() {
-         return sdf.format(maxHighDate);
-     }
-        /**
-        * Vrátí nejnižší dosaženou cenu ve sledovaném období.
-        * @return Nejnižší dosažená cena.
-        */
-     public int getMinLow() {
-         return minLow;
-     }
-        /**
-        * Vrátí den dosažení minima.
-        * @return Den dosažení minima.
-        */
-     public String getMinLowDate() {
-         return sdf.format(minLowDate);
-     }
-      
-        /**
-         * Vrátí průměrnou otervírací cenu akcie za sledované období.
-         * @return Průměrná otevírací cena akcie.
-         */
-     public double getAvgOpenPrice() {
-         return avgOpenPrice;
-     }
-        /**
-        * Vrátí průměrnou zavírací cenu akcie za sledované období.
-        * @return Průměrná zavírací cena akcie.
-        */
-     public double getAvgClosePrice() {
-         return avgClosePrice;
-     }
-        /**
-        * Vrátí volatilitu akcie v % za sledované období.
-        * @return Volatilita akcie.
-        */
-     public double getVolatility() {
-         return volatility;
-     }
-     
-        /**
-        * Kontroluje, zda směr pohybu akcie odpovídá očekávanému směru na základě cílové ceny.
-        * Pokud je cílová cena vyšší než otevírací cena, kontroluje, zda je zavírací cena vyšší než otevírací cena.
-        * Pokud je cílová cena nižší než otevírací cena, kontroluje, zda je zavírací cena nižší než otevírací cena.
-        * @return ANO, pokud se směr zavírací ceny shoduje s očekávaným směrem, jinak "NE;".
-        */
-     public String checkDirrections() {
-         if (targetPrice > openPrice) {
-             return closePrice > openPrice ? "ANO" : "NE";
-         } else if (targetPrice < openPrice) {
-             return closePrice < openPrice ? "ANO" : "NE";
-         } else {
-             return "N/A";
-         }
-     }
-        /**
-        * Kontroluje, zda byla cílová cena dosažena.
-        * @return ANO, pokud byla cílová cena dosažena, jinak "NE;".
-        */
-     public String getTargetReached() {
-         if (targetReached) {
-             return "ANO";
-         } else {
-             return "NE";
-         }
-     }
-        /**
-        * Vrátí den dosažení cílové ceny ve formátu dd-MMM-yyy.
-        * Pokud cílová cena nebyla dosažena, vrátí poslední platný den zkoumaného období.
-        * @return Den dosažení cílové ceny.
-        */
-     public String getReachedDate() {
-         if (reachedDate == null) {
-             return null;
-         }
-         return sdf.format(reachedDate);
-     }
-        /**
-        * Vypočítá počet kalendářních dní mezi dvěma daty.
-        * @param startDate Počáteční datum.
-        * @param endDate Konečný datum.
-        * @return Rozdíl v počtu dní mezi dvěma daty.
-        */
-     public int calcDaysbetween(Date startDate, Date endDate) {
-         if (startDate == null || endDate == null) {
-             return 0;
-         }
-         return (int) ChronoUnit.DAYS.between(
-                 startDate.toInstant().atZone(ZoneId.of("Europe/Prague")).toLocalDate(),
-                 endDate.toInstant().atZone(ZoneId.of("Europe/Prague")).toLocalDate());
-     }
-        /**
-        * Vypočítá absolutní očekávaný výnos.
-        * @return Absolutní očekávaný výnos.
-        */
-     public int calcAbsoluteExpectedReturn() {
-         if (targetPrice >= openPrice) {
-             return targetPrice - openPrice;
-         } else {
-             return openPrice - targetPrice;
-         }
-     }
-        /**
-        * Vypočítá absolutní reálný výnos.
-        * @return Absolutní reálný výnos.
-        */
-     public int calcAbsoluteRealReturn() {
-            if (targetPrice >= openPrice) {
-                return profit - openPrice;
-            } else {
-                return openPrice - profit;
-            }
+            return null;
         }
-        /**
-         * Vypočítá relativní očekávaný výnos v procentech.
-         * @return Relativní očekávaný výnos (%).
-         */
-     public double calcRelativeExpectedReturn() {
-            if (targetPrice >= openPrice) {
-                return ((targetPrice - openPrice) / (double) openPrice ) * 100;
-            } else {
-                return ((openPrice - targetPrice) / (double) openPrice) * 100;
-            }
-     }
-        /**
-         * Vypočítá relativní reálný výnos v procentech.
-         * @return Relativní reálný výnos (%).
-         */
-     public double calcRelativeRealReturn() {
-            if (targetPrice >= openPrice) {
-                return ((profit - openPrice) / (double) openPrice) * 100;
-            } else {
-                return ((openPrice - profit) / (double) openPrice) * 100;
-            }
-     }
-        /**
-         * Vypočítá absolutní rozdíl mezi očekávaným a skutečným výnosem.
-         * @return Absolutní rozdíl mezi očekávaným a skutečným výnosem.
-         */
-     public int calcAbsoluteDifference() {
-         return calcAbsoluteExpectedReturn() - calcAbsoluteRealReturn();
-        } 
-    
-        /**
-         * Vypočítá rozdíl mezi očekávaným a skutečným výnosem v procentních bodech.
-         * @return rozdíl mezi a očekávaným a skutečným výnosem v p.b..
-         */
+        return sdf.format(targetDate);
+    }
+
+    /**
+     * Returns the target price expiration date formatted as
+     * {@code dd-MMM-yyyy}.
+     *
+     * @return Target price expiration date, or {@code null} if
+     *         {@code finalDate} is {@code null}
+     */
+    public String getFinalDate() {
+        if (finalDate == null) {
+            return null;
+        }
+        return sdf.format(finalDate);
+    }
+
+    /**
+     * Returns the name of the target price issuer.
+     *
+     * @return Target price issuer name
+     */
+    public String getCompany() {
+        return company;
+    }
+
+    public int getTargetPrice() {
+        return targetPrice;
+    }
+
+    public int getOpenPrice() {
+        return openPrice;
+    }
+
+    public int getClosePrice() {
+        return closePrice;
+    }
+
+    /**
+     * Returns whether the target price is higher or lower than the stock's
+     * opening price on the issue date.
+     *
+     * @return {@code "Vyšší"} or {@code "Nižší"}
+     */
+    public String getPrediction() {
+        return prediction;
+    }
+
+    /**
+     * Returns the recorded price value used for profit/loss calculation (not
+     * the net profit itself).
+     *
+     * @return Recorded value for profit/loss calculation
+     */
+    public int getProfit() {
+        return profit;
+    }
+
+    /**
+     * Returns the number of trading days between the issue date and the date
+     * the target price was reached, or the total number of trading days in the
+     * observed period if the target was not reached.
+     *
+     * @return Number of trading days
+     */
+    public int getDaysToReach() {
+        return daysToReach;
+    }
+
+    /**
+     * Returns the total number of trading days within the target price
+     * validity period.
+     *
+     * @return Total number of trading days
+     */
+    public int getDays() {
+        return days;
+    }
+
+    public int getMaxHigh() {
+        return maxHigh;
+    }
+
+    /**
+     * Returns the date when the maximum price was reached, formatted as
+     * {@code dd-MMM-yyyy}.
+     *
+     * @return Date of the maximum price
+     */
+    public String getMaxHighDate() {
+        return sdf.format(maxHighDate);
+    }
+
+    public int getMinLow() {
+        return minLow;
+    }
+
+    /**
+     * Returns the date when the minimum price was reached, formatted as
+     * {@code dd-MMM-yyyy}.
+     *
+     * @return Date of the minimum price
+     */
+    public String getMinLowDate() {
+        return sdf.format(minLowDate);
+    }
+
+    public double getAvgOpenPrice() {
+        return avgOpenPrice;
+    }
+
+    public double getAvgClosePrice() {
+        return avgClosePrice;
+    }
+
+    /**
+     * Returns the stock volatility over the observed period in percent.
+     *
+     * @return Stock volatility (%)
+     */
+    public double getVolatility() {
+        return volatility;
+    }
+
+    /**
+     * Checks whether the stock price movement matches the direction expected
+     * based on the target price.
+     *
+     * <p>
+     * If {@code targetPrice} is greater than {@code openPrice}, checks
+     * whether {@code closePrice} is greater than {@code openPrice}. If
+     * {@code targetPrice} is less than {@code openPrice}, checks whether
+     * {@code closePrice} is less than {@code openPrice}.
+     * </p>
+     *
+     * @return {@code "ANO"} if the closing price moved in the expected
+     *         direction, {@code "NE"} if it did not, or {@code "N/A"} if
+     *         {@code targetPrice} equals {@code openPrice}
+     */
+    public String checkDirections() {
+        if (targetPrice > openPrice) {
+            return closePrice > openPrice ? "ANO" : "NE";
+        } else if (targetPrice < openPrice) {
+            return closePrice < openPrice ? "ANO" : "NE";
+        } else {
+            return "N/A";
+        }
+    }
+
+    /**
+     * Checks whether the target price was reached.
+     *
+     * @return {@code "ANO"} if the target price was reached, otherwise
+     *         {@code "NE"}
+     */
+    public String getTargetReached() {
+        if (targetReached) {
+            return "ANO";
+        } else {
+            return "NE";
+        }
+    }
+
+    /**
+     * Returns the date when the target price was reached, formatted as
+     * {@code dd-MMM-yyyy}.
+     *
+     * <p>
+     * If the target price was not reached, returns the last valid day of
+     * the observed period.
+     * </p>
+     *
+     * @return Date when the target price was reached, or {@code null} if
+     *         {@code reachedDate} is {@code null}
+     */
+    public String getReachedDate() {
+        if (reachedDate == null) {
+            return null;
+        }
+        return sdf.format(reachedDate);
+    }
+
+    /**
+     * Calculates the number of calendar days between two dates using the
+     * {@code Europe/Prague} time zone.
+     *
+     * @param startDate Start date
+     * @param endDate   End date
+     * @return Number of calendar days between the two dates, or {@code 0} if
+     *         either date is {@code null}
+     */
+    public int calcDaysBetween(Date startDate, Date endDate) {
+        if (startDate == null || endDate == null) {
+            return 0;
+        }
+        return (int) ChronoUnit.DAYS.between(
+                startDate.toInstant().atZone(ZoneId.of("Europe/Prague")).toLocalDate(),
+                endDate.toInstant().atZone(ZoneId.of("Europe/Prague")).toLocalDate());
+    }
+
+    /**
+     * Calculates the absolute expected return.
+     *
+     * @return Absolute expected return
+     */
+    public int calcAbsoluteExpectedReturn() {
+        if (targetPrice >= openPrice) {
+            return targetPrice - openPrice;
+        } else {
+            return openPrice - targetPrice;
+        }
+    }
+
+    /**
+     * Calculates the absolute actual return.
+     *
+     * @return Absolute actual return
+     */
+    public int calcAbsoluteRealReturn() {
+        if (targetPrice >= openPrice) {
+            return profit - openPrice;
+        } else {
+            return openPrice - profit;
+        }
+    }
+
+    /**
+     * Calculates the relative expected return, expressed as a percentage of
+     * {@code openPrice}.
+     *
+     * @return Relative expected return (%)
+     */
+    public double calcRelativeExpectedReturn() {
+        if (targetPrice >= openPrice) {
+            return ((targetPrice - openPrice) / (double) openPrice) * 100;
+        } else {
+            return ((openPrice - targetPrice) / (double) openPrice) * 100;
+        }
+    }
+
+    /**
+     * Calculates the relative actual return, expressed as a percentage of
+     * {@code openPrice}.
+     *
+     * @return Relative actual return (%)
+     */
+    public double calcRelativeRealReturn() {
+        if (targetPrice >= openPrice) {
+            return ((profit - openPrice) / (double) openPrice) * 100;
+        } else {
+            return ((openPrice - profit) / (double) openPrice) * 100;
+        }
+    }
+
+    /**
+     * Calculates the absolute difference between the expected and actual
+     * return.
+     *
+     * @return Absolute difference between the expected and actual return
+     */
+    public int calcAbsoluteDifference() {
+        return calcAbsoluteExpectedReturn() - calcAbsoluteRealReturn();
+    }
+
+    /**
+     * Calculates the difference between the expected and actual return in
+     * percentage points.
+     *
+     * @return Difference between the expected and actual return (p.p.)
+     */
     public double calcPercentagePointDifference() {
         return (calcRelativeExpectedReturn() - calcRelativeRealReturn());
     }
 
-        /**
-         * Vypočítá relativní rozdíl mezi očekávaným a skutečným výnosem v procentech.
-         * @return Relativní rozdíl mezi očekávaným a skutečným výnosem v procentech
-         */
-     public double calcRelativeDifference() {
-         return ((( calcRelativeExpectedReturn()-calcRelativeRealReturn()) / calcRelativeExpectedReturn())) * 100;
-     }
-
-       /**
-        * Vypočítá absolutní přesnost cílové ceny.
-        * @return Absolutní přesnost cílové ceny.
-        */
-     public int calcAbsoluteAccuracy() {
-            if (targetPrice >= openPrice) {
-                return maxHigh - targetPrice;
-            } else {
-                return targetPrice - minLow;
-         }
+    /**
+     * Calculates the relative difference between the expected and actual
+     * return, expressed as a percentage of the expected return.
+     *
+     * @return Difference relative to the expected return (%)
+     */
+    public double calcRelativeDifference() {
+        return (((calcRelativeExpectedReturn() - calcRelativeRealReturn()) / calcRelativeExpectedReturn())) * 100;
     }
-    
-        /**
-         * Vypočítá relativní přesnost cílové ceny v procentech.
-         * @return Relativní přesnost cílové ceny (%).
-         */
-     public double calcRelativeAccuracy() {
-            if (targetPrice >= openPrice) {
-                return ((maxHigh - targetPrice) / (double) targetPrice) * 100;
-            } else {
-                return ((targetPrice - minLow) / (double) targetPrice) * 100;
-            }
-        }
 
-        /**
-         * Vypočítá anualizovaný očekávaný výnos na základě relativního očekávaného výnosu a počtu dní.
-         * @return Anualizovaný očekávaný výnos (%).
-         */
-     public double calcAnnualExpectedReturn() {
-         return annualReturn(calcRelativeExpectedReturn(), (int) ChronoUnit.DAYS.between(
-                 targetDate.toInstant().atZone(ZoneId.of("Europe/Prague")).toLocalDate(),
-                 finalDate.toInstant().atZone(ZoneId.of("Europe/Prague")).toLocalDate()));
-     }
-       
-        /**
-         * Vypočítá anualizovaný reálný výnos na základě relativního reálného výnosu a počtu dní.
-         * @return Anualizovaný reálný výnos (%).
-         */
-     public double calcAnnualRealReturn() {
-         return annualReturn(calcRelativeRealReturn(), (int) ChronoUnit.DAYS.between(
-                 targetDate.toInstant().atZone(ZoneId.of("Europe/Prague")).toLocalDate(),
-                 reachedDate.toInstant().atZone(ZoneId.of("Europe/Prague")).toLocalDate()));
-     }
+    /**
+     * Calculates the absolute deviation of the target price from the price
+     * extreme reached during the observed period ({@code maxHigh} when
+     * {@code targetPrice >= openPrice}, otherwise {@code minLow}).
+     *
+     * @return Absolute deviation relative to the price extreme during the
+     *         observed period (positive if the market moved past the target)
+     */
+    public int calcAbsoluteAccuracy() {
+        if (targetPrice >= openPrice) {
+            return maxHigh - targetPrice;
+        } else {
+            return targetPrice - minLow;
+        }
+    }
+
+    /**
+     * Calculates the relative deviation of the target price from the price
+     * extreme reached during the observed period ({@code maxHigh} when
+     * {@code targetPrice >= openPrice}, otherwise {@code minLow}), expressed
+     * as a percentage of {@code targetPrice}.
+     *
+     * @return Relative deviation from the price extreme during the observed
+     *         period (%)
+     */
+    public double calcRelativeAccuracy() {
+        if (targetPrice >= openPrice) {
+            return ((maxHigh - targetPrice) / (double) targetPrice) * 100;
+        } else {
+            return ((targetPrice - minLow) / (double) targetPrice) * 100;
+        }
+    }
+
+    /**
+     * Calculates the annualized expected return based on the relative expected
+     * return and the number of calendar days between {@code targetDate} and
+     * {@code finalDate} (using the {@code Europe/Prague} time zone).
+     *
+     * @return Annualized expected return (%)
+     */
+    public double calcAnnualExpectedReturn() {
+        return annualReturn(calcRelativeExpectedReturn(), (int) ChronoUnit.DAYS.between(
+                targetDate.toInstant().atZone(ZoneId.of("Europe/Prague")).toLocalDate(),
+                finalDate.toInstant().atZone(ZoneId.of("Europe/Prague")).toLocalDate()));
+    }
+
+    /**
+     * Calculates the annualized actual return based on the relative actual
+     * return and the number of calendar days between {@code targetDate} and
+     * {@code reachedDate} (using the {@code Europe/Prague} time zone).
+     *
+     * @return Annualized actual return (%)
+     */
+    public double calcAnnualRealReturn() {
+        return annualReturn(calcRelativeRealReturn(), (int) ChronoUnit.DAYS.between(
+                targetDate.toInstant().atZone(ZoneId.of("Europe/Prague")).toLocalDate(),
+                reachedDate.toInstant().atZone(ZoneId.of("Europe/Prague")).toLocalDate()));
+    }
 }

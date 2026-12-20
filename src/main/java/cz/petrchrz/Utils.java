@@ -9,49 +9,51 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Pomocná třída pro prací s Excel soubory a časovými údaji
- * 
+ * Utility class for working with Excel files and date values.
+ *
  * @author Petr Chrz
- */ 
+ */
 public class Utils {
 
-    /**
-     * Definice časových jednotek
-     */
-    public enum TimeUnit {DAY, YEAR}
+    /** Definition of time units */
+    public enum TimeUnit {
+        DAY, YEAR
+    }
 
-    /** Vytváření instance pro formátování časových údajů (formát dd-MMM-yyyy) */
-    private static final SimpleDateFormat sdf = new SimpleDateFormat("dd-MMM-yyyy",  new Locale.Builder().setLanguage("cs").setRegion("CZ").build());
-    
+    /** Formatter instance for date values (dd-MMM-yyyy format) */
+    private static final SimpleDateFormat sdf = new SimpleDateFormat("dd-MMM-yyyy",
+            new Locale.Builder().setLanguage("cs").setRegion("CZ").build());
+
     /**
-     * Zpracování souboru Excel s požadovaným listem
-     * 
-     * @param filePath Cesta k Excel souboru
-     * @param sheetName Název konkrétního listu v souboru
-     * @return zpracovaný Excel list
-     * @throws Exception Pokud list s daným názvem neexistuje nebo nelze soubor načíst
-     * 
+     * Loads and processes the requested sheet from an Excel file.
+     *
+     * @param filePath  Path to the Excel file
+     * @param sheetName Name of the specific sheet in the file
+     * @return The processed Excel sheet
+     * @throws Exception If a sheet with the given name does not exist or the file
+     *                   cannot be read
      */
     public static Sheet processSheet(String filePath, String sheetName) throws Exception {
         try (FileInputStream fis = new FileInputStream(new File(filePath));
-             Workbook workbook = WorkbookFactory.create(fis)) {
+                Workbook workbook = WorkbookFactory.create(fis)) {
 
             Sheet sheet = workbook.getSheet(sheetName);
             if (sheet == null) {
-                throw new Exception("List " + sheetName + " neexistuje v souboru.");
+                throw new Exception("Sheet " + sheetName + " does not exist in the file.");
             }
             return sheet;
         }
     }
 
     /**
-     * Posune zadaný datum o určitý počet dní či let
+     * Shifts the given date by a specified number of days or years.
      *
-     * @param date  Výchozí datum
-     * @param unit  Časová jednotka (DAY nebo YEAR)
-     * @param amount Počet jednotek, o které se má datum posunout (může být kladný i záporný)
-     * @return Nový datum, posunutý o zadaný počet dnů/let
-     * @throws IllegalArgumentException Pokud je zadána neznámá časová jednotka
+     * @param date   The initial date
+     * @param unit   The time unit (DAY or YEAR)
+     * @param amount The number of units to shift the date by (can be positive or
+     *               negative)
+     * @return The new date shifted by the specified number of days/years
+     * @throws IllegalArgumentException If an unknown time unit is provided
      */
     public static Date calculateDate(Date date, TimeUnit unit, int amount) {
         Calendar calendar = Calendar.getInstance();
@@ -64,11 +66,16 @@ public class Utils {
                 calendar.add(Calendar.YEAR, amount);
                 break;
             default:
-                throw new IllegalArgumentException("Neznámá časová jednotka: " + unit);
+                throw new IllegalArgumentException("Unknown time unit: " + unit);
         }
         return calendar.getTime();
     }
 
+    /**
+     * Returns the shared {@link SimpleDateFormat} instance.
+     *
+     * @return The date formatter configured for Czech locale (dd-MMM-yyyy)
+     */
     public static SimpleDateFormat getSimpleDateFormat() {
         return sdf;
     }
