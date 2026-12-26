@@ -276,101 +276,89 @@ Na základě výše uvedených předpokladů byla hodnocena celková úspěšnos
    - **očekávaný pokles:** zavírací cena akcie na konci platnosti cílové ceny byla nižší než otevírací cena v den vydání doporučení.
 
 3. **Přesnost cílových cen (chyba predikce $e_i$)**
-   
+
    Přesnost cílových cen byla posuzována vůči ideálním hodnotám z pohledu akciových analytiků, tj. maximální či minimální dosažené ceně akcie v období platnosti daného doporučení. Konkrétně byla vyhodnocena jako procentuální odchylka cílové ceny od dosažených cenových extrémů (vztažená k cílové ceně), a to v závislosti na očekávaném směru vývoje kurzu akcie:
-   
+
    - **očekávaný růst:** odchylka cílové ceny od nejvyšší dosažené ceny akcie během platnosti,
-     
+
      <details>
      <summary>Matematický zápis</summary>
-     
-     $$
-     e_i = \left(\frac{P_{\text{max},i} - TP_i}{TP_i}\right) \cdot 100
-     $$
-     
+
+     $$e_i = \left(\frac{P_{\text{max},i} - TP_i}{TP_i}\right) \cdot 100$$
+
      kde:
-     
+
      - $e_i$ je chyba predikce v procentech pro $i$-tou cílovou cenu,
      - $P_{\text{max},i}$ je maximální dosažená cena akcie v období platnosti $i$-té cílové ceny,
      - $TP_i$ je $i$-tá cílová cena.
-     
+
      </details>
-   
+
    - **očekávaný pokles:** odchylka cílové ceny od nejnižší dosažené ceny akcie během platnosti.
-     
+
      <details>
      <summary>Matematický zápis</summary>
-     
-     $$
-     e_i = \left(\frac{TP_i - P_{\text{min},i}}{TP_i}\right) \cdot 100
-     $$
-     
+
+     $$e_i = \left(\frac{TP_i - P_{\text{min},i}}{TP_i}\right) \cdot 100$$
+
      kde:
-     
+
      - $e_i$ je chyba predikce v procentech pro $i$-tou cílovou cenu,
      - $TP_i$ je $i$-tá cílová cena,
      - $P_{\text{min},i}$ je minimální dosažená cena akcie v období platnosti $i$-té cílové ceny.
-     
+
      </details>
-   
+
    Výsledné znaménko chyby predikce poté určuje charakter odhadu, kdy kladné hodnoty poukazují na příliš konzervativní přístup (cílová cena byla překonána, aniž by byl využit celý potenciál pohybu kurzu), zatímco záporné značí přehnaně optimistický či pesimistický odhad (cílová cena nebyla dosažena). V ideálním případě by se tato hodnota měla blížit nule.
 
 4. **Pohled drobných investorů ($R_{\text{exp},i}$, $R_{\text{real},i}$, $D_i$)**
-   
+
    V závěrečné části práce byl hodnocen praktický přínos cílových cen pro drobné investory, a to porovnáním skutečného výnosu investora s očekávaným výnosem analytika. Oba výnosy se odvíjely od otevírací ceny akcie v den vydání doporučení. Pokud byla cílová cena dosažena, skutečný výnos odpovídal očekávanému; v opačném případě byla pozice uzavřena poslední den platnosti doporučení za zavírací cenu (opět v závislosti na očekávaném směru vývoje):
-   
+
    - **očekávaný růst:** investor nakoupil akcii za její otevírací cenu a prodal ji při dosažení cílové ceny, popř. za zavírací cenu na konci období platnosti daného doporučení,
-     
+
      <details>
      <summary>Matematický zápis</summary>
-     
+
      Při dosažení cílové ceny:
-     
-     $$
-     R_{\text{exp},i} = R_{\text{real},i} = \left(\frac{TP_i - P_{\text{open},i}}{P_{\text{open},i}}\right) \cdot 100
-     $$
-     
+
+     $$R_{\text{exp},i} = R_{\text{real},i} = \left(\frac{TP_i - P_{\text{open},i}}{P_{\text{open},i}}\right) \cdot 100$$
+
      Případně při nedosažení cílové ceny:
-     
-     $$
-     R_{\text{real},i} = \left(\frac{P_{\text{close},i} - P_{\text{open},i}}{P_{\text{open},i}}\right) \cdot 100
-     $$
-     
+
+     $$R_{\text{real},i} = \left(\frac{P_{\text{close},i} - P_{\text{open},i}}{P_{\text{open},i}}\right) \cdot 100$$
+
      kde:
-     
+
      - $R_{\text{exp},i}$ je očekávaný výnos z $i$-té investice v procentech,
      - $R_{\text{real},i}$ je skutečný výnos z $i$-té investice v procentech,
      - $TP_i$ je $i$-tá cílová cena,
      - $P_{\text{open},i}$ je otevírací cena akcie prvního dne období platnosti $i$-té cílové ceny,
      - $P_{\text{close},i}$ je zavírací cena akcie posledního dne období platnosti $i$-té cílové ceny.
-     
+
      </details>
-   
+
    - **očekávaný pokles:** investor si akcii vypůjčil a prodal za její otevírací cenu, následně ji zpětně nakoupil a vrátil při dosažení cílové ceny, popř. za zavírací cenu na konci období platnosti daného doporučení.
-     
+
      <details>
      <summary>Matematický zápis</summary>
-     
+
      Při dosažení cílové ceny:
-     
-     $$
-     R_{\text{exp},i} = R_{\text{real},i} = \left(\frac{P_{\text{open},i} - TP_i}{P_{\text{open},i}}\right) \cdot 100
-     $$
-     
+
+     $$R_{\text{exp},i} = R_{\text{real},i} = \left(\frac{P_{\text{open},i} - TP_i}{P_{\text{open},i}}\right) \cdot 100$$
+
      Případně při nedosažení cílové ceny:
-     
-     $$
-     R_{\text{real},i} = \left(\frac{P_{\text{open},i} - P_{\text{close},i}}{P_{\text{open},i}}\right) \cdot 100
-     $$
-     
+
+     $$R_{\text{real},i} = \left(\frac{P_{\text{open},i} - P_{\text{close},i}}{P_{\text{open},i}}\right) \cdot 100$$
+
      kde:
-     
+
      - $R_{\text{exp},i}$ je očekávaný výnos z $i$-té investice v procentech,
      - $R_{\text{real},i}$ je skutečný výnos z $i$-té investice v procentech,
      - $TP_i$ je $i$-tá cílová cena,
      - $P_{\text{open},i}$ je otevírací cena akcie prvního dne období platnosti $i$-té cílové ceny,
      - $P_{\text{close},i}$ je zavírací cena akcie posledního dne období platnosti $i$-té cílové ceny.
-     
+
      </details>
    
    Následně byl vyhodnocen rozdíl mezi očekávaným a skutečným výnosem v procentních bodech ($D_i = R_{\text{exp},i} - R_{\text{real},i}$). Při dosažení cílové ceny je tento rozdíl nulový, zatímco při jejím nedosažení udává, o kolik procentních bodů skutečný výnos zaostal za očekáváním.
